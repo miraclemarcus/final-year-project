@@ -1,0 +1,33 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Database files
+*.db
+
+# Secrets / configs (if any sensitive stuff later)
+.env
+
+# VS Code
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary / backup files
+~*
+*.tmp
+
+# Node (just in case you add frontend later)
+node_modules/
+
+*.docx
