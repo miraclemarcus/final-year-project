@@ -1,7 +1,10 @@
+import pyotp
+
 from database import init_db, db, app
 from password_utils import hash_password, verify_password
 from totp_utils import generate_totp_secret, verify_totp
 from models import User
+import qrcode
 # Initialize DB
 init_db()
 
@@ -28,6 +31,14 @@ def create_user():
         totp_secret=totp_secret,
         mfa_enabled=mfa_enabled
     )
+    totp = pyotp.TOTP(totp_secret)
+    uri = totp.provisioning_uri(name=username, issuer_name="Secure Auth FYP")
+
+    qr = qrcode.QRCode()
+    qr.add_data(uri)
+    qr.make(fit=True)
+    qr.print_ascii(invert=True)
+
     db.session.add(new_user)
     db.session.commit()
 
