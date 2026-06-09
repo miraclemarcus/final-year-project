@@ -40,22 +40,25 @@ def create_user():
     db.session.commit()
     print(f"User {username} created. TOTP secret: ****")
 
-
 def authenticate_user():
-    username = input("Enter username: ")
-    password = input("Enter password: ")
+    login_attempts = 0
+    while True:
+        if login_attempts > 5:
+            break
+        username = input("Enter username: ")
+        password = input("Enter password: ")
 
-    user = db.session.execute(db.select(User).where(User.username == username)).scalar()
+        user = db.session.execute(db.select(User).where(User.username == username)).scalar()
 
-    if user and verify_password(user.password_hash, password):
-        if user.mfa_enabled:
-            while True:
-                token = input("Enter TOTP: ")
-                if verify_totp(user.totp_secret, token):
-                    print("Verified")
-                    return
-                else:
-                    print("Invalid TOTP token")
-    else:
-        print('Credentials incorrect, try again')
-        authenticate_user()
+        if user and verify_password(user.password_hash, password):
+            if user.mfa_enabled:
+                while True:
+                    token = input("Enter TOTP: ")
+                    if verify_totp(user.totp_secret, token):
+                        print("Verified")
+                        return
+                    else:
+                        print("Invalid TOTP token")
+        else:
+            print('Credentials incorrect, try again')
+            login_attempts += 1
