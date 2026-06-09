@@ -1,12 +1,12 @@
 import pyotp
 import qrcode
-
 from database import db
 from password_utils import hash_password, verify_password
 from totp_utils import generate_totp_secret, verify_totp
 from models import User
 from cryptography.fernet import Fernet
 from encryption import cipher
+from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
 
 def create_user():
     username = "testuser"
@@ -41,14 +41,19 @@ def create_user():
     print(f"User {username} created. TOTP secret: ****")
 
 def authenticate_user():
-    login_attempts = 0
-    while True:
-        if login_attempts > 5:
-            break
-        username = input("Enter username: ")
-        password = input("Enter password: ")
+    username = input("Enter username: ")
+    user = db.session.execute(db.select(User).where(User.username == username)).scalar()
 
-        user = db.session.execute(db.select(User).where(User.username == username)).scalar()
+    if not user or is_locked_out(user):
+        print("Invalid credentials or account locked")
+        return
+
+    while True:
+        if is_locked_out(user):
+            print("Invalid credentials or account locked")
+            return
+
+        password = input("Enter password: ")
 
         if user and verify_password(user.password_hash, password):
             if user.mfa_enabled:
@@ -59,6 +64,17 @@ def authenticate_user():
                         return
                     else:
                         print("Invalid TOTP token")
+                        # TOTP lockout
+                        record_failed_attempts(user)
+                        lockout_duration = get_lockout_duration(user, is_totp=True)
+                        if lockout_duration is not None:
+                            lock_user(user, lockout_duration)
+                            return
         else:
             print('Credentials incorrect, try again')
-            login_attempts += 1
+            # Password lockout
+            record_failed_attempts(user)
+            lockout_duration = get_lockout_duration(user)
+            if lockout_duration is not None:
+                lock_user(user, lockout_duration)
+                return
