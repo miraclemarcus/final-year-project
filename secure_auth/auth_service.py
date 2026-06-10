@@ -1,3 +1,5 @@
+from gc import enable
+
 import pyotp
 import qrcode
 from database import db
@@ -10,36 +12,47 @@ from lockout_manager import is_locked_out, record_failed_attempts, lock_user, ge
 from session_manager import create_session
 
 def create_user():
-    username = "testuser"
 
-    existing_user = db.session.execute(db.select(User).where(User.username == username)).scalar()
-    if existing_user:
-        print(f"User {username} already exists, skipping creation.")
-        return
+    while True:
+        username = input("Enter username: ")
 
-    password = "Password123!"
-    hashed_pw = hash_password(password)
-    totp_secret = generate_totp_secret()
+        user_exists = db.session.execute(db.select(User).where(User.username == username)).scalar()
+        if not user_exists:
+            break
+
+        print(f"User {username} already exists!")
+
+    passw = input("Enter password: ")
+    hashed_pw = hash_password(passw)
+    enable_totp = input("Enable TOTP? (y/n): ")
+    if enable_totp == "y":
+        totp_secret = generate_totp_secret()
+        encrypted_secret = cipher.encrypt(totp_secret.encode())
+        mfa_enabled=True
+
+        totp = pyotp.TOTP(totp_secret)
+        uri = totp.provisioning_uri(name=username, issuer_name="Secure Auth FYP")
+
+        qr = qrcode.QRCode()
+        qr.add_data(uri)
+        qr.make(fit=True)
+        print("QR Codes are only valid for 5 minutes.")
+        qr.print_ascii(invert=True)
+    else:
+        encrypted_secret = None
+        mfa_enabled=False
 
     new_user = User(
         username=username,
-        password_hash=hashed_pw,
-        totp_secret=cipher.encrypt(totp_secret.encode()),
-        mfa_enabled=True
+        password=hashed_pw,
+        totp_secret=encrypted_secret,
+        mfa_enabled=mfa_enabled
     )
 
-    totp = pyotp.TOTP(totp_secret)
-    uri = totp.provisioning_uri(name=username, issuer_name="Secure Auth FYP")
-
-    qr = qrcode.QRCode()
-    qr.add_data(uri)
-    qr.make(fit=True)
-    print("QR Codes are only valid for 5 minutes.")
-    qr.print_ascii(invert=True)
 
     db.session.add(new_user)
     db.session.commit()
-    print(f"User {username} created. TOTP secret: ****")
+    print(f"User {username} created.")
 
 def authenticate_user():
     username = input("Enter username: ")
@@ -58,7 +71,7 @@ def authenticate_user():
 
         password = input("Enter password: ")
 
-        if user and verify_password(user.password_hash, password):
+        if user and verify_password(user.password, password):
             if user.mfa_enabled:
                 while True:
                     totp = input("Enter TOTP: ")
