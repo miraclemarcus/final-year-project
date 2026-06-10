@@ -7,6 +7,7 @@ from models import User
 from cryptography.fernet import Fernet
 from encryption import cipher
 from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
+from session_manager import create_session
 
 def create_user():
     username = "testuser"
@@ -44,11 +45,13 @@ def authenticate_user():
     username = input("Enter username: ")
     user = db.session.execute(db.select(User).where(User.username == username)).scalar()
 
+    # Check if user exists or locked out
     if not user or is_locked_out(user):
         print("Invalid credentials or account locked")
         return
 
     while True:
+        # Check if user still locked out
         if is_locked_out(user):
             print("Invalid credentials or account locked")
             return
@@ -58,11 +61,14 @@ def authenticate_user():
         if user and verify_password(user.password_hash, password):
             if user.mfa_enabled:
                 while True:
-                    token = input("Enter TOTP: ")
-                    if verify_totp(user.totp_secret, token):
-                        print("Verified")
+                    totp = input("Enter TOTP: ")
+                    if verify_totp(user.totp_secret, totp):
+                        # TOTP valid
+                        token = create_session(user)
+                        print(token)
                         return
                     else:
+                        # TOTP invalid
                         print("Invalid TOTP token")
                         # TOTP lockout
                         record_failed_attempts(user)
