@@ -1,6 +1,4 @@
 
-from auth_service import create_user
-
 from database import init_db, app
 from auth_service import create_user
 

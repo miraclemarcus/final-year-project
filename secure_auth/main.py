@@ -5,4 +5,4 @@ init_db()
 
 with app.app_context():
     create_user()
-    authenticate_user()
+    # authenticate_user()

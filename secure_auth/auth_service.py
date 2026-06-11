@@ -4,7 +4,6 @@ from database import db
 from password_utils import hash_password, verify_password
 from totp_utils import generate_totp_secret, verify_totp
 from models import User
-from cryptography.fernet import Fernet
 from encryption import cipher
 from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
 from session_manager import create_session

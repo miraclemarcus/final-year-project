@@ -46,3 +46,8 @@ def simulate_rate_limit():
         if is_rate_limited(ip):
             print(f"Rate limited after {i + 1} requests")
             break
+
+
+
+# with app.app_context():
+#     simulate_bruteforce_func()
