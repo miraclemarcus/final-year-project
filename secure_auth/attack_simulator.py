@@ -5,7 +5,6 @@ from lockout_manager import record_failed_attempts, is_locked_out, get_lockout_d
 from rate_limiter import record_request, is_rate_limited
 import config
 
-
 def simulate_bruteforce_func():
     username = input("Enter username: ")
     user = db.session.execute(db.select(User).where(User.username == username)).scalar()

@@ -1,5 +1,6 @@
 import pyotp
 import qrcode
+import config
 from database import db
 from password_utils import hash_password, verify_password
 from totp_utils import generate_totp_secret, verify_totp
@@ -21,7 +22,14 @@ def create_user():
 
         print(f"User {username} already exists!")
 
-    passw = input("Enter password: ")
+    while True:
+        passw = input("Enter password: ")
+
+        if len(passw) < config.MIN_PASSWORD_LENGTH:
+            print(f"Password must be at least {config.MIN_PASSWORD_LENGTH} characters.")
+            continue
+        break
+
     hashed_pw = hash_password(passw)
     enable_totp = input("Enable TOTP? (y/n): ")
     if enable_totp == "y":
