@@ -1,5 +1,3 @@
-from gc import enable
-
 import pyotp
 import qrcode
 from database import db
@@ -10,6 +8,8 @@ from cryptography.fernet import Fernet
 from encryption import cipher
 from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
 from session_manager import create_session
+from flask import request
+from rate_limiter import record_request, is_rate_limited
 
 def create_user():
 
@@ -55,6 +55,11 @@ def create_user():
     print(f"User {username} created.")
 
 def authenticate_user():
+
+    record_request(request.remote_addr)
+    if is_rate_limited(request.remote_addr):
+        return
+
     username = input("Enter username: ")
     user = db.session.execute(db.select(User).where(User.username == username)).scalar()
 
