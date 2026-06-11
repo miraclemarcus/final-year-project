@@ -7,7 +7,7 @@ from totp_utils import generate_totp_secret, verify_totp
 from models import User
 from encryption import cipher
 from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
-from session_manager import create_session
+from session_manager import create_session, validate_session, delete_session
 from flask import request
 from rate_limiter import record_request, is_rate_limited
 
@@ -93,7 +93,7 @@ def authenticate_user(ip=None):
                     if verify_totp(user.totp_secret, totp):
                         # TOTP valid
                         token = create_session(user)
-                        print(token)
+                        print(f"Session token: {token}")
                         return
                     else:
                         # TOTP invalid
@@ -104,6 +104,10 @@ def authenticate_user(ip=None):
                         if lockout_duration is not None:
                             lock_user(user, lockout_duration)
                             return
+            else:
+                token = create_session(user)
+                print(token)
+                return
         else:
             print('Credentials incorrect, try again')
             # Password lockout
@@ -112,3 +116,19 @@ def authenticate_user(ip=None):
             if lockout_duration is not None:
                 lock_user(user, lockout_duration)
                 return
+
+def access_protected_route():
+    user_token = input("Enter your token: ")
+    user_id = validate_session(user_token)
+    if not user_id:
+        print("Invalid session!")
+    else:
+        user = db.session.execute(db.select(User).where(User.id == user_id)).scalar()
+        print(f"Welcome, {user.username}!")
+
+def logout():
+    user_token = input("Enter your token: ")
+    if delete_session(user_token):
+        print("User session has been deleted!")
+    else:
+        print("Session could not be deleted!")

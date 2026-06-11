@@ -12,7 +12,7 @@ def create_session(user):
     session = Session(user_id = user.id, session_token = token, expires_at = expires_at)
     db.session.add(session)
     db.session.commit()
-    return session
+    return token
 
 def validate_session(token):
     session = db.session.execute(db.select(Session).where(Session.session_token == token)).scalar()
@@ -26,3 +26,5 @@ def delete_session(token):
     if session:
         db.session.delete(session)
         db.session.commit()
+        return True
+    return False

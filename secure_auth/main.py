@@ -1,5 +1,5 @@
-from database import init_db, app
-from auth_service import create_user, authenticate_user
+from database import init_db, app, db
+from auth_service import create_user, authenticate_user, access_protected_route, logout
 from attack_simulator import simulate_bruteforce_func, simulate_rate_limit, simulate_totp_exhaustion
 
 init_db()
@@ -7,18 +7,23 @@ init_db()
 with app.app_context():
 
     while True:
-        print("Select an option:")
+        print("\n\nSelect an option:")
         print("1. Create user")
         print("2. Login")
-        print("3. Run attack simulation")
-        print("4. Exit")
+        print("3. Access protected route")
+        print("4. Run attack simulation")
+        print("5. Logout")
+        print("6. Exit")
+
         try:
-            choice = int(input("Enter your choice: "))
+            choice = int(input("\nEnter your choice: "))
             if choice == 1:
                 create_user()
             elif choice == 2:
                 authenticate_user(ip="127.0.0.1")
             elif choice == 3:
+                access_protected_route()
+            elif choice == 4:
                 print("Select an option:")
                 print("1. Simulate bruteforce")
                 print("2. Simulate rate limit")
@@ -36,7 +41,9 @@ with app.app_context():
                         print("Invalid choice!")
                 except ValueError:
                     print("Invalid input!")
-            elif choice == 4:
+            elif choice == 5:
+                logout()
+            elif choice == 6:
                 break
             else:
                 print("Invalid choice!")
