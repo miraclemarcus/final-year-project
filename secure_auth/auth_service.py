@@ -61,10 +61,13 @@ def create_user():
     db.session.commit()
     print(f"User {username} created.")
 
-def authenticate_user():
+def authenticate_user(ip=None):
 
-    record_request(request.remote_addr)
-    if is_rate_limited(request.remote_addr):
+    if ip is None:
+        ip = request.remote_addr
+
+    record_request(ip)
+    if is_rate_limited(ip):
         return
 
     username = input("Enter username: ")

@@ -17,7 +17,7 @@ with app.app_context():
             if choice == 1:
                 create_user()
             elif choice == 2:
-                authenticate_user()
+                authenticate_user(ip="127.0.0.1")
             elif choice == 3:
                 print("Select an option:")
                 print("1. Simulate bruteforce")
