@@ -4,6 +4,11 @@ from password_utils import verify_password
 from lockout_manager import record_failed_attempts, is_locked_out, get_lockout_duration, lock_user
 from rate_limiter import record_request, is_rate_limited
 import config
+import socket
+
+
+hostname = socket.gethostname()
+ip = socket.gethostbyname(hostname)
 
 def simulate_bruteforce_func():
     username = input("Enter username: ")
@@ -39,7 +44,6 @@ def simulate_totp_exhaustion():
 
 
 def simulate_rate_limit():
-    ip = "192.168.1.1"
     for i in range(config.MAX_REQUESTS_PER_WINDOW + 1):
         record_request(ip)
         if is_rate_limited(ip):

@@ -1,6 +1,13 @@
 from database import init_db, app, db
 from auth_service import create_user, authenticate_user, access_protected_route, logout
 from attack_simulator import simulate_bruteforce_func, simulate_rate_limit, simulate_totp_exhaustion
+import socket
+
+hostname = socket.gethostname()
+ip = socket.gethostbyname(hostname)
+
+print(f"Hostname: {hostname}")
+print(f"IP: {ip}")
 
 init_db()
 
@@ -20,7 +27,7 @@ with app.app_context():
             if choice == 1:
                 create_user()
             elif choice == 2:
-                authenticate_user(ip="127.0.0.1")
+                authenticate_user(ip=ip)
             elif choice == 3:
                 access_protected_route()
             elif choice == 4:
