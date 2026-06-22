@@ -87,6 +87,8 @@ def authenticate_user(ip=None):
         password = input("Enter password: ")
 
         if user and verify_password(user.password, password):
+            user.failed_attempts = 0
+            db.session.commit()
             if user.mfa_enabled:
                 while True:
                     totp = input("Enter TOTP: ")
@@ -109,13 +111,18 @@ def authenticate_user(ip=None):
                 print(token)
                 return
         else:
-            print('Credentials incorrect, try again')
-            # Password lockout
             record_failed_attempts(user)
-            lockout_duration = get_lockout_duration(user)
-            if lockout_duration is not None:
-                lock_user(user, lockout_duration)
-                return
+
+            if user.failed_attempts < config.MAX_FAILED_ATTEMPTS:
+                print('Credentials incorrect, try again')
+            else:
+                # Password lockout
+                print("Invalid credentials. Account locked")
+                lockout_duration = get_lockout_duration(user)
+                if lockout_duration is not None:
+                    lock_user(user, lockout_duration)
+                    print(f"Try again in {lockout_duration // 60} minutes")
+                    return
 
 def access_protected_route():
     user_token = input("Enter your token: ")
