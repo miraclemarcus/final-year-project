@@ -4,13 +4,14 @@ import config
 from database import db
 from password_utils import hash_password, verify_password
 from totp_utils import generate_totp_secret, verify_totp
-from models import User
+from models import User, Auditlog
 from encryption import cipher
 from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
 from session_manager import create_session, validate_session, delete_session
 from flask import request
 from rate_limiter import record_request, is_rate_limited
 from audit_logger import log_event
+from datetime import datetime
 
 def create_user():
 
@@ -152,3 +153,9 @@ def logout():
         print("User session has been deleted!")
     else:
         print("Session could not be deleted!")
+
+def query_logs():
+    logs = db.session.query(Auditlog).all()
+    for log in logs:
+        date_time = datetime.fromtimestamp(log.timestamp)
+        print(f"[{date_time}] {log.event_type} - {log.username} - {log.ip_address}")

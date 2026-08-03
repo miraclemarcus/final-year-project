@@ -1,5 +1,5 @@
 from database import init_db, app, db
-from auth_service import create_user, authenticate_user, access_protected_route, logout
+from auth_service import create_user, authenticate_user, access_protected_route, logout, query_logs
 from attack_simulator import simulate_bruteforce_func, simulate_rate_limit, simulate_totp_exhaustion
 import socket
 
@@ -19,8 +19,9 @@ with app.app_context():
         print("2. Login")
         print("3. Access protected route")
         print("4. Run attack simulation")
-        print("5. Logout")
-        print("6. Exit")
+        print("5. Query logs")
+        print("6. Logout")
+        print("7. Exit")
 
         try:
             choice = int(input("\nEnter your choice: "))
@@ -49,8 +50,10 @@ with app.app_context():
                 except ValueError:
                     print("Invalid input!")
             elif choice == 5:
-                logout()
+                query_logs()
             elif choice == 6:
+                logout()
+            elif choice == 7:
                 break
             else:
                 print("Invalid choice!")
