@@ -2,7 +2,7 @@ import pyotp
 import qrcode
 import config
 from database import db
-from password_utils import hash_password, verify_password
+from password_utils import hash_password, verify_password, validate_password
 from totp_utils import generate_totp_secret, verify_totp
 from models import User, Auditlog
 from encryption import cipher
@@ -25,10 +25,15 @@ def create_user():
         print(f"User {username} already exists!")
 
     while True:
+        print("Password requirements:")
+        print("- At least 10 characters long")
+        print("- At least one uppercase letter")
+        print("- At least one number")
+        print("- At least one special character (!@#$%^&*)")
         passw = input("Enter password: ")
 
-        if len(passw) < config.MIN_PASSWORD_LENGTH:
-            print(f"Password must be at least {config.MIN_PASSWORD_LENGTH} characters.")
+        if not validate_password(passw):
+            print(f"Password does not meet requirements!")
             continue
         break
 
