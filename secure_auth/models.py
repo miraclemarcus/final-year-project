@@ -19,3 +19,11 @@ class Session(db.Model):
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
     session_token: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     expires_at: Mapped[int] = mapped_column(Integer, nullable=False)
+
+class Auditlog(db.Model):
+    __tablename__ = "auditlogs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    timestamp: Mapped[int] = mapped_column(Integer, nullable=False)
+    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    username: Mapped[str] = mapped_column(Text, nullable=False)
+    ip_address: Mapped[str] = mapped_column(Text, nullable=False)

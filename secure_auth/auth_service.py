@@ -10,6 +10,7 @@ from lockout_manager import is_locked_out, record_failed_attempts, lock_user, ge
 from session_manager import create_session, validate_session, delete_session
 from flask import request
 from rate_limiter import record_request, is_rate_limited
+from audit_logger import log_event
 
 def create_user():
 
@@ -68,6 +69,7 @@ def authenticate_user(ip=None):
 
     record_request(ip)
     if is_rate_limited(ip):
+        log_event("RATE_LIMITED", "UNKNOWN", ip)
         return
 
     username = input("Enter username: ")
@@ -95,6 +97,7 @@ def authenticate_user(ip=None):
                     if verify_totp(user.totp_secret, totp):
                         # TOTP valid
                         token = create_session(user)
+                        log_event("LOGIN_SUCCESS", user.username, ip)
                         print(f"Session token: {token}")
                         return
                     else:
@@ -102,16 +105,20 @@ def authenticate_user(ip=None):
                         print("Invalid TOTP token")
                         # TOTP lockout
                         record_failed_attempts(user)
+                        log_event("WRONG_TOTP", user.username, ip)
                         lockout_duration = get_lockout_duration(user, is_totp=True)
                         if lockout_duration is not None:
                             lock_user(user, lockout_duration)
+                            log_event("TOTP_LOCKED", user.username, ip)
                             return
             else:
                 token = create_session(user)
+                log_event("LOGIN_SUCCESS", user.username, ip)
                 print(token)
                 return
         else:
             record_failed_attempts(user)
+            log_event("LOGIN_FAILED", user.username, ip)
 
             if user.failed_attempts < config.MAX_FAILED_ATTEMPTS:
                 print('Credentials incorrect, try again')
@@ -121,6 +128,7 @@ def authenticate_user(ip=None):
                 lockout_duration = get_lockout_duration(user)
                 if lockout_duration is not None:
                     lock_user(user, lockout_duration)
+                    log_event("USER_LOCKED", user.username, ip)
                     print(f"Try again in {lockout_duration // 60} minutes")
                     return
 
@@ -128,14 +136,19 @@ def access_protected_route():
     user_token = input("Enter your token: ")
     user_id = validate_session(user_token)
     if not user_id:
+        log_event("ACCESS_DENIED", "UNKNOWN", "N/A")
         print("Invalid session!")
     else:
         user = db.session.execute(db.select(User).where(User.id == user_id)).scalar()
+        log_event("ACCESS_GRANTED", user.username, "N/A")
         print(f"Welcome, {user.username}!")
 
 def logout():
     user_token = input("Enter your token: ")
-    if delete_session(user_token):
+    user_id = validate_session(user_token)
+    if user_id and delete_session(user_token):
+        user = db.session.execute(db.select(User).where(User.id == user_id)).scalar()
+        log_event("LOGOUT", user.username, "N/A")
         print("User session has been deleted!")
     else:
         print("Session could not be deleted!")
