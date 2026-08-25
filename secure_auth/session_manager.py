@@ -21,10 +21,16 @@ def validate_session(token):
         return None
     return session.user_id
 
-def delete_session(token):
+def terminate_session(token):
     session = db.session.execute(db.select(Session).where(Session.session_token == token)).scalar()
     if session:
         db.session.delete(session)
         db.session.commit()
         return True
     return False
+
+def cleanup_expired_sessions():
+    sessions = db.session.execute(db.select(Session).where(Session.expires_at < int(time()))).scalars()
+    for session in sessions:
+        db.session.delete(session)
+    db.session.commit()

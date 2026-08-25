@@ -7,7 +7,7 @@ from totp_utils import generate_totp_secret, verify_totp
 from models import User, Auditlog
 from encryption import cipher
 from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
-from session_manager import create_session, validate_session, delete_session
+from session_manager import create_session, validate_session, terminate_session
 from flask import request
 from rate_limiter import record_request, is_rate_limited
 from audit_logger import log_event
@@ -152,7 +152,7 @@ def access_protected_route():
 def logout():
     user_token = input("Enter your token: ")
     user_id = validate_session(user_token)
-    if user_id and delete_session(user_token):
+    if user_id and terminate_session(user_token):
         user = db.session.execute(db.select(User).where(User.id == user_id)).scalar()
         log_event("LOGOUT", user.username, "N/A")
         print("User session has been deleted!")

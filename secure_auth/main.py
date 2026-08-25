@@ -1,6 +1,7 @@
-from database import init_db, app, db
+from database import init_db, app
 from auth_service import create_user, authenticate_user, access_protected_route, logout, query_logs
 from attack_simulator import simulate_bruteforce_func, simulate_rate_limit, simulate_totp_exhaustion
+from session_manager import cleanup_expired_sessions
 import socket
 
 hostname = socket.gethostname()
@@ -12,6 +13,7 @@ print(f"IP: {ip}")
 init_db()
 
 with app.app_context():
+    cleanup_expired_sessions()
 
     while True:
         print("\n\nSelect an option:")
