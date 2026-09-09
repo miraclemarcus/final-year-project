@@ -7,7 +7,7 @@ from totp_utils import generate_totp_secret, verify_totp
 from models import User, Auditlog
 from encryption import cipher
 from lockout_manager import is_locked_out, record_failed_attempts, lock_user, get_lockout_duration
-from session_manager import create_session, validate_session, terminate_session
+from session_manager import has_active_session, create_session, validate_session, terminate_session
 from flask import request
 from rate_limiter import record_request, is_rate_limited
 from audit_logger import log_event
@@ -101,6 +101,11 @@ def authenticate_user(ip=None):
                 while True:
                     totp = input("Enter TOTP: ")
                     if verify_totp(user.totp_secret, totp):
+
+                        if has_active_session(user):
+                            print("Active session already exists. Please logout first.")
+                            return
+
                         # TOTP valid
                         token = create_session(user)
                         log_event("LOGIN_SUCCESS", user.username, ip)
@@ -118,6 +123,10 @@ def authenticate_user(ip=None):
                             log_event("TOTP_LOCKED", user.username, ip)
                             return
             else:
+                if has_active_session(user):
+                    print("Active session already exists. Please logout first.")
+                    return
+
                 token = create_session(user)
                 log_event("LOGIN_SUCCESS", user.username, ip)
                 print(token)

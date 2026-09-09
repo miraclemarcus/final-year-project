@@ -4,8 +4,21 @@ import config
 from database import db
 from models import Session
 
+def has_active_session(user):
+    existing = db.session.execute(
+        db.select(Session).where(
+            Session.user_id == user.id,
+            Session.expires_at > int(time())
+        )
+    ).scalar()
+
+    if existing:
+        return True
+    return False
+
 
 def create_session(user):
+
     token = secrets.token_hex(32)
     expires_at = int(time()) + config.TOKEN_EXPIRATION_SECONDS
 
