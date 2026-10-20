@@ -35,9 +35,9 @@ with app.app_context():
                 access_protected_route()
             elif choice == 4:
                 print("Select an option:")
-                print("1. Simulate bruteforce")
-                print("2. Simulate rate limit")
-                print("3. Simulate totp exhaustion")
+                print("1. Execute bruteforce attack")
+                print("2. Execute rate limit attack")
+                print("3. Execute totp exhaustion attack")
 
                 try:
                     choice = int(input("Enter your choice: "))
@@ -61,6 +61,3 @@ with app.app_context():
                 print("Invalid choice!")
         except ValueError:
             print("Invalid input!")
-
-
-
