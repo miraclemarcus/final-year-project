@@ -105,10 +105,6 @@ def attempt_login(username, password, totp_code=None, ip="N/A"):
             return {"status": "LOCKED"}
         return {"status": "BAD_PASSWORD"}
 
-    # Password correct: clear leftover failures so old mistakes don't count
-    # towards a future lockout
-    user.failed_attempts = 0
-    db.session.commit()
 
     if user.mfa_enabled:
         # No code supplied yet: tell the caller a second factor is needed
@@ -129,6 +125,11 @@ def attempt_login(username, password, totp_code=None, ip="N/A"):
     # Fully authenticated — enforce one active session per user
     if has_active_session(user):
         return {"status": "SESSION_EXISTS"}
+
+    # Password correct: clear leftover failures so old mistakes don't count
+    # towards a future lockout
+    user.failed_attempts = 0
+    db.session.commit()
 
     token = create_session(user)
     log_event("LOGIN_SUCCESS", user.username, ip)
