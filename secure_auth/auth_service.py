@@ -126,8 +126,7 @@ def attempt_login(username, password, totp_code=None, ip="N/A"):
     if has_active_session(user):
         return {"status": "SESSION_EXISTS"}
 
-    # Password correct: clear leftover failures so old mistakes don't count
-    # towards a future lockout
+    # Login fully successful - clear the failure counter
     user.failed_attempts = 0
     db.session.commit()
 

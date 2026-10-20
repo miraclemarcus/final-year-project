@@ -51,13 +51,9 @@ def brute_force():
 
 
 def password_spray():
-    """
-    Try ONE password across MANY accounts from one IP.
 
-    No single account reaches its lockout threshold, so account lockout never
-    fires — but the IP-level rate limiter does. Shows why the two defences are
-    needed together.
-    """
+    # Try ONE password across MANY accounts from one IP.
+
     users = input("Target usernames (comma-separated): ").split(",")
     users = [u.strip() for u in users if u.strip()]
     password = input("Password to spray: ")
@@ -77,12 +73,8 @@ def password_spray():
 
 
 def totp_exhaustion():
-    """
-    With the correct password, guess 6-digit TOTP codes.
 
-    Expected outcome: the stricter TOTP lockout stops the attack after very
-    few guesses — far fewer than the one-in-a-million odds of a correct guess.
-    """
+    # With the correct password, guess 6-digit TOTP codes.
     username = input("Target username: ")
     password = input("Known password: ")
 
