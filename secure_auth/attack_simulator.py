@@ -11,6 +11,11 @@ def send(username, password, totp_code=None):
     body = {"username": username, "password": password}
     if totp_code is not None:
         body["totp_code"] = totp_code
+    try:
+        resp = requests.post(TARGET, json=body)
+    except requests.exceptions.ConnectionError:
+        print(f"Could not reach the server at {TARGET}. Is server.py running?")
+        raise SystemExit(1)
     resp = requests.post(TARGET, json=body)
     status = resp.json().get("status", "UNKNOWN")
     return status, resp.status_code

@@ -219,5 +219,5 @@ def query_logs():
     # Print every audit log entry with a human-readable timestamp.
     logs = db.session.query(Auditlog).all()
     for log in logs:
-        date_time = datetime.fromtimestamp(log.timestamp)
+        date_time = datetime.fromtimestamp(log.timestamp).strftime("%d-%m-%Y %H:%M:%S")
         print(f"[{date_time}] {log.event_type} - {log.username} - {log.ip_address}")
